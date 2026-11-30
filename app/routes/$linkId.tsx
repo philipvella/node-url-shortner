@@ -1,16 +1,16 @@
-import {json, LoaderArgs, redirect, V2_MetaFunction} from "@remix-run/node";
+import { redirect } from "react-router";
+import { collection, getDocs } from "firebase/firestore/lite";
+import { db } from "~/firebase.server";
+import type { Route } from "./+types/$linkId";
 
-import {collection, getDocs} from "firebase/firestore/lite";
-import {db} from "~/routes/firebase";
-
-export const meta: V2_MetaFunction = () => {
+export const meta: Route.MetaFunction = () => {
     return [
         {title: "New Remix App"},
         {name: "description", content: "Welcome to Remix!"},
     ];
 };
 
-export const loader = async ({params}: LoaderArgs) => {
+export const loader = async ({params}: Route.LoaderArgs) => {
         const urlCol = collection(db, 'urls');
         const urlSnapshot = await getDocs(urlCol);
         const urlList = urlSnapshot.docs.map(doc => doc.data());
@@ -18,7 +18,7 @@ export const loader = async ({params}: LoaderArgs) => {
         if(foundItem)
         return redirect( foundItem.long);
 
-    return json({urlList})
+    return {urlList};
 }
 
 export default function PostRoute() {

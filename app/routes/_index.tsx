@@ -1,21 +1,19 @@
-import type {ActionArgs, V2_MetaFunction} from "@remix-run/node";
-import {AppBar, Button, Paper, TextField, Toolbar, Typography} from "@mui/material";
-import {Box} from "@mui/system";
-import {Form, isRouteErrorResponse, useActionData, useRouteError} from "@remix-run/react";
-import {json} from "@remix-run/node";
+import {AppBar, Box, Button, Paper, TextField, Toolbar, Typography} from "@mui/material";
+import {Form, isRouteErrorResponse, useRouteError} from "react-router";
 import shortid from "shortid";
-import {db} from "~/routes/firebase";
+import {db} from "~/firebase.server";
 import {addDoc, collection, getDocs} from 'firebase/firestore/lite';
 import validUrl from 'valid-url';
+import type {Route} from "./+types/_index";
 
-export const meta: V2_MetaFunction = () => {
+export const meta: Route.MetaFunction = () => {
     return [
         {title: "Philip's URL Shortner (v1.0.0)"},
         {name: "description", content: "Welcome to Remix!"},
     ];
 };
 
-export async function action({request}: ActionArgs) {
+export async function action({request}: Route.ActionArgs) {
     const body = await request.formData();
     const url = `${body.get("url")}`;
     const hash = `${body.get("hash")}`;
@@ -32,9 +30,9 @@ export async function action({request}: ActionArgs) {
         const originalUrl: string = url;
         const shortUrl = hash ? hash : shortid.generate();
         await addDoc(collection(db, 'urls'), {long: originalUrl, short: shortUrl});
-        return json({url: `${request.headers.get('origin')}/${shortUrl}`});
+        return {url: `${request.headers.get('origin')}/${shortUrl}`};
     } else {
-        return json({url: `not a valid URI`});
+        return {url: `not a valid URI`};
     }
 }
 
@@ -66,9 +64,7 @@ export function ErrorBoundary() {
 }
 
 
-export default function Index() {
-    const actionData = useActionData<typeof action>();
-
+export default function Index({actionData}: Route.ComponentProps) {
     return (
         <Box sx={{flexGrow: 1, textAlign: "center"}}>
             <AppBar position="static">

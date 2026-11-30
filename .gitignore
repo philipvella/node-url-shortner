@@ -1,8 +1,10 @@
 node_modules
 
+/.idea
 /build
 /public/build
 .env
 /node_modules/
 /.cache/
 !/public/urls.json
+/.react-router
